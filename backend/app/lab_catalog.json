@@ -11,17 +11,23 @@
   "profiles": [
     {
       "id": "p1",
-      "name": "Básico — 1 vCPU / 2 GiB",
+      "name": "Básico — 1 vCPU / 1,5 GiB",
       "cpus": 1,
-      "memory_mb": 2048,
-      "roles": ["operador", "admin"]
+      "memory_mb": 1536,
+      "roles": [
+        "operador",
+        "admin"
+      ]
     },
     {
       "id": "p2",
-      "name": "Ampliado — 2 vCPUs / 4 GiB",
+      "name": "Ampliado — 2 vCPUs / 2 GiB",
       "cpus": 2,
-      "memory_mb": 4096,
-      "roles": ["admin"]
+      "memory_mb": 2048,
+      "roles": [
+        "admin"
+      ]
     }
-  ]
+  ],
+  "_justificativa": "Host de 9,9 GiB de RAM e 4 núcleos físicos: Windows ~3 GiB, Debian 2 GiB e Ubuntu 2 GiB deixam ~2 GiB para o laboratório (1 desktop por vez). XFCE roda com 1,5 GiB."
 }

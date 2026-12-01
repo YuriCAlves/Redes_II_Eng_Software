@@ -117,9 +117,10 @@ sudo nmcli con add type ethernet ifname enp0s9 con-name lab-hostonly \
 
 ### Checkpoint L3 — Acesso remoto (VRDE) com senha por instância
 
-1. Baixe o **Oracle VirtualBox Extension Pack da mesma versão** do VirtualBox e instale
-   (*Arquivo → Ferramentas → Gerenciador de Extensões*). Uso educacional/pessoal é permitido pela
-   licença PUEL.
+1. **VirtualBox 7.2.6 ou mais novo:** o servidor RDP (VRDP) já vem no pacote base, então o
+   Extension Pack não é necessário para o laboratório (ele aparece com `VRDE Module:` vazio, o que é
+   normal). Em versões anteriores, instale o **Extension Pack da mesma versão** do VirtualBox (pelo
+   cmd/PowerShell de administrador: `VBoxManage extpack install --replace <arquivo>`).
 2. Ative a autenticação simples do VirtualBox (vale só para VMs com `--vrdeauthtype external`; as
    VMs existentes não mudam):
 
@@ -129,8 +130,8 @@ sudo nmcli con add type ethernet ifname enp0s9 con-name lab-hostonly \
 & $vbox list systemproperties | Select-String "auth library"
 ```
 
-**Verificação:** `list extpacks` mostra o Extension Pack com `Usable: true` e a biblioteca de
-autenticação aparece como `VBoxAuthSimple`. Sem isso o agente recusa configurar instâncias (412).
+**Verificação:** a biblioteca de autenticação aparece como `VBoxAuthSimple` e existem
+`VBoxVRDP.dll` e `VBoxAuthSimple.dll` na pasta do VirtualBox. Sem isso o agente recusa configurar instâncias (412).
 
 ### Checkpoint L4 — Imagem-base versionada
 
@@ -210,7 +211,7 @@ CONSOLE_LAB_MAX_MEMORY_MB=4096
 CONSOLE_LAB_MAX_INSTANCES=2
 ```
 
-Reinicie o backend. Os perfis (`p1` 1 vCPU/2 GiB para operador e admin; `p2` 2 vCPUs/4 GiB só
+Reinicie o backend. Os perfis (`p1` 1 vCPU/1,5 GiB para operador e admin; `p2` 2 vCPUs/2 GiB só
 para admin) e a imagem ficam em `backend/app/lab_catalog.json` — ajuste e justifique pelo L1.
 
 **Verificação:** a aba **Laboratório** mostra a capacidade, o host medido (CPU, RAM livre, disco,

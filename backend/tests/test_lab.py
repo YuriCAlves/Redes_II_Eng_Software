@@ -214,7 +214,7 @@ def test_full_flow_until_ready_and_access(fake):
     row = state(iid)
     assert row["state"] == "disponivel" and row["ready_at"] and row["ip"] == "192.168.100.101"
     assert [c[0] for c in fake.calls].count("clone") == 1
-    assert ("configure", row["vbox_uuid"], 1, 2048) in fake.calls
+    assert ("configure", row["vbox_uuid"], 1, 1536) in fake.calls  # perfil p1 do catálogo
     acc = lab.access(OTAVIO, iid)
     assert acc["port"] == 5001 and acc["rdp_password"] == row["vrde_password"]
     detail = lab.get_instance(OTAVIO, iid)
