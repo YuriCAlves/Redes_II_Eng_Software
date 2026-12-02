@@ -169,3 +169,18 @@ def test_logs_reject_unknown_service_and_lines(client):
     login(client, "lia")
     assert client.get("/api/logs?service=mysql&lines=20").status_code == 400
     assert client.get("/api/logs?service=ssh&lines=7").status_code == 400
+
+
+def test_refused_dhcp_and_dns_changes_are_audited(client):
+    """Seção 7.3: tentativas recusadas também ficam na auditoria persistente."""
+    from app import audit
+
+    login(client, "ana")
+    r = client.post("/api/dhcp/reservation", headers=H,
+                    json={"hw-address": "aa:bb:cc:dd:ee:02", "ip-address": "192.168.100.10"})
+    assert r.status_code >= 400  # recusado (ou sem Debian no ambiente de teste)
+    r = client.post("/api/dns/record", headers=H,
+                    json={"zone": "fwd", "name": "x y", "type": "A", "value": "192.168.100.10"})
+    assert r.status_code >= 400
+    failed = [(e["resource"], e["action"]) for e in audit.query(username="ana") if e["result"] == "falha"]
+    assert ("dhcp", "reservation.create") in failed and ("dns", "record.create") in failed
