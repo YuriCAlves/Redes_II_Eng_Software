@@ -41,9 +41,16 @@ FRONTEND_DIST = Path(
 ROLES = ("leitor", "operador", "admin")  # do menor para o maior privilégio
 
 # ---------- Dashboard (CP2) ----------
-SERVICES = ("apache2", "vsftpd", "postfix", "dovecot", "ssh")
+SERVICES = ("apache2", "vsftpd", "postfix", "dovecot", "ssh", "bind9", "kea-dhcp4-server", "freeradius")
 SERVICE_HOST = os.environ.get("CONSOLE_SERVICE_HOST", "192.168.100.10")
-SERVICE_PORTS = {"apache2": 80, "vsftpd": 21, "postfix": 25, "dovecot": 143, "ssh": 22}
+# Kea (67/udp) e FreeRADIUS (1812/udp) não têm porta TCP para sondar: o estado vem só do systemd.
+SERVICE_PORTS = {"apache2": 80, "vsftpd": 21, "postfix": 25, "dovecot": 143, "ssh": 22, "bind9": 53}
+SERVICE_ACTIONS = ("start", "stop", "restart")
+# Parar o SSH corta o canal do próprio console: antes de parar, arma um timer
+# que religa o sshd sozinho depois deste tempo (seção 5, "controle do próprio canal SSH").
+SSH_RECOVERY_SECONDS = 120  # fixo: o sudoers autoriza exatamente "--on-active 120"
+SSH_RECOVERY_UNIT = "console-n2-ssh-rescue"
+SERVICE_VERIFY_TIMEOUT = float(os.environ.get("CONSOLE_SERVICE_VERIFY_TIMEOUT", "15"))
 DISK_PATHS = ("/", os.environ.get("CONSOLE_FILES_DIR", "/srv/portal/arquivos"))
 SITE_URL = os.environ.get("CONSOLE_SITE_URL", "http://site.empresa.test/")
 

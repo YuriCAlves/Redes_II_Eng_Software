@@ -184,3 +184,21 @@ def test_refused_dhcp_and_dns_changes_are_audited(client):
     assert r.status_code >= 400
     failed = [(e["resource"], e["action"]) for e in audit.query(username="ana") if e["result"] == "falha"]
     assert ("dhcp", "reservation.create") in failed and ("dns", "record.create") in failed
+
+
+def test_service_control_roles_and_denial_is_audited(client, monkeypatch):
+    from app import service_control as sc
+
+    calls = []
+    monkeypatch.setattr(sc, "control", lambda user, s, a: calls.append((user["username"], s, a)) or {"ok": True})
+    login(client, "lia")
+    assert client.get("/api/services/catalog").status_code == 200
+    r = client.post("/api/services/control", json={"service": "apache2", "action": "stop"}, headers=H)
+    assert r.status_code == 403 and calls == []
+    assert client.get("/api/services/control").status_code == 403
+    login(client, "otavio")
+    r = client.post("/api/services/control", json={"service": "apache2", "action": "restart"}, headers=H)
+    assert r.status_code == 200 and calls == [("otavio", "apache2", "restart")]
+    con = sqlite3.connect(config.DB_PATH)
+    row = con.execute("SELECT result, detail FROM audit_log WHERE resource='services' ORDER BY id DESC LIMIT 1").fetchone()
+    assert row[0] == "negado" and "leitor" in row[1]

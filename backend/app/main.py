@@ -5,7 +5,7 @@ from fastapi.responses import FileResponse
 
 from . import config, lab
 from .db import init_db
-from .routers import audit, auth, dashboard, dhcp, dns, files, lab as lab_router, logs, mail, radius, ssh
+from .routers import audit, auth, dashboard, dhcp, dns, files, lab as lab_router, logs, mail, radius, services, ssh
 
 
 @asynccontextmanager
@@ -23,6 +23,7 @@ app = FastAPI(title="Console N2 - Administração de Serviços", lifespan=lifesp
 
 app.include_router(auth.router)
 app.include_router(dashboard.router)
+app.include_router(services.router)
 app.include_router(files.router)
 app.include_router(mail.router)
 app.include_router(ssh.router)

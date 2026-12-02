@@ -3,7 +3,7 @@ import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import { ErrorBox, fmtDate } from "../components.jsx";
 
-const SERVICES = ["apache2", "vsftpd", "postfix", "dovecot", "ssh"];
+const SERVICES = ["apache2", "vsftpd", "postfix", "dovecot", "ssh", "bind9", "kea-dhcp4-server", "freeradius"];
 const LINES = [20, 50, 100];
 
 export default function Logs() {

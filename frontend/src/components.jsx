@@ -21,7 +21,7 @@ export function fmtDate(iso) {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("pt-BR");
 }
 
-export function ServicesTable({ services, dim }) {
+export function ServicesTable({ services, dim, actions }) {
   return (
     <table className={dim ? "stale" : ""}>
       <thead>
@@ -30,6 +30,7 @@ export function ServicesTable({ services, dim }) {
           <th>Estado</th>
           <th>systemd</th>
           <th>Porta</th>
+          {actions && <th>Ações</th>}
         </tr>
       </thead>
       <tbody>
@@ -40,9 +41,8 @@ export function ServicesTable({ services, dim }) {
               <span className={`pill ${sv.status}`}>{sv.status}</span>
             </td>
             <td className="muted">{sv.active_state ? `${sv.active_state} (${sv.sub_state})` : "—"}</td>
-            <td className="muted">
-              {sv.port} · {sv.port_state}
-            </td>
+            <td className="muted">{sv.port ? `${sv.port} · ${sv.port_state}` : "UDP (só systemd)"}</td>
+            {actions && <td>{actions(sv)}</td>}
           </tr>
         ))}
       </tbody>

@@ -1,4 +1,4 @@
-# /etc/sudoers.d/console-n2-servicos — Parte 2 (DNS e DHCP) do Console N2.
+# /etc/sudoers.d/console-n2-servicos — Parte 2 do Console N2 (serviços, DNS, DHCP, RADIUS).
 # Instale pelo roteiro do README (visudo -cf + install); NÃO copie de PDF.
 # Cada regra é um comando exato: sem curingas, sem sudo irrestrito.
 # Os arquivos de /var/lib/console-n2 têm nome fixo (pasta do yuri, modo 700).
@@ -37,6 +37,36 @@ Cmnd_Alias CONSOLE_RADIUS = \
 Cmnd_Alias CONSOLE_RADIUS_TEST = \
     /usr/sbin/freeradius -XC
 
-yuri ALL=(root) NOPASSWD: CONSOLE_DNS, CONSOLE_DHCP, CONSOLE_RADIUS
+# Parte 2 - controle de serviços (aba Serviços): só serviços e ações da lista branca.
+# Antes de parar o ssh o console arma um timer que o religa em 120 s (recuperação do canal).
+Cmnd_Alias CONSOLE_SERVICES = \
+    /usr/bin/systemctl start apache2, \
+    /usr/bin/systemctl stop apache2, \
+    /usr/bin/systemctl restart apache2, \
+    /usr/bin/systemctl start vsftpd, \
+    /usr/bin/systemctl stop vsftpd, \
+    /usr/bin/systemctl restart vsftpd, \
+    /usr/bin/systemctl start postfix, \
+    /usr/bin/systemctl stop postfix, \
+    /usr/bin/systemctl restart postfix, \
+    /usr/bin/systemctl start dovecot, \
+    /usr/bin/systemctl stop dovecot, \
+    /usr/bin/systemctl restart dovecot, \
+    /usr/bin/systemctl start ssh, \
+    /usr/bin/systemctl stop ssh, \
+    /usr/bin/systemctl restart ssh, \
+    /usr/bin/systemctl start bind9, \
+    /usr/bin/systemctl stop bind9, \
+    /usr/bin/systemctl restart bind9, \
+    /usr/bin/systemctl start kea-dhcp4-server, \
+    /usr/bin/systemctl stop kea-dhcp4-server, \
+    /usr/bin/systemctl restart kea-dhcp4-server, \
+    /usr/bin/systemctl start freeradius, \
+    /usr/bin/systemctl stop freeradius, \
+    /usr/bin/systemctl restart freeradius, \
+    /usr/bin/systemctl stop console-n2-ssh-rescue.timer, \
+    /usr/bin/systemd-run --on-active 120 --unit console-n2-ssh-rescue /usr/bin/systemctl start ssh
+
+yuri ALL=(root) NOPASSWD: CONSOLE_DNS, CONSOLE_DHCP, CONSOLE_RADIUS, CONSOLE_SERVICES
 yuri ALL=(_kea) NOPASSWD: CONSOLE_DHCP_TEST
 yuri ALL=(freerad) NOPASSWD: CONSOLE_RADIUS_TEST
