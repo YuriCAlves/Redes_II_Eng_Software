@@ -15,7 +15,9 @@ export function fmtBytes(n) {
 
 export function fmtDate(iso) {
   if (!iso) return "—";
-  const d = new Date(iso);
+  // O SQLite grava em UTC como "AAAA-MM-DD HH:MM:SS" (sem fuso): converter para o horário local.
+  const utc = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(iso) ? iso.replace(" ", "T") + "Z" : iso;
+  const d = new Date(utc);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString("pt-BR");
 }
 
