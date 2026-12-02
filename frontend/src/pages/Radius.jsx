@@ -36,16 +36,19 @@ export default function Radius() {
   const [showAll, setShowAll] = useState(false);
 
   const loadAll = useCallback(async () => {
-    try {
-      const [c, e, s] = await Promise.all([api("/radius/config"), api("/radius/events"), api("/radius/sessions")]);
-      setCfg(c);
-      setEvents(e);
-      setSessions(s);
-      setError(null);
-    } catch (err) {
-      if (err.status === 401) expire();
-      else setError(err);
+    // Cada painel carrega independente: uma falha em eventos/sessões não pode
+    // esconder a configuração (clientes NAS, políticas, usuários).
+    const results = await Promise.allSettled([api("/radius/config"), api("/radius/events"), api("/radius/sessions")]);
+    const failed = results.filter((r) => r.status === "rejected").map((r) => r.reason);
+    if (failed.some((err) => err?.status === 401)) {
+      expire();
+      return;
     }
+    const [c, e, s] = results;
+    if (c.status === "fulfilled") setCfg(c.value);
+    setEvents(e.status === "fulfilled" ? e.value : null);
+    setSessions(s.status === "fulfilled" ? s.value : null);
+    setError(failed[0] || null);
   }, [expire]);
 
   useEffect(() => {

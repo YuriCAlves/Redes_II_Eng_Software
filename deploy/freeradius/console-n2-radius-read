@@ -5,9 +5,13 @@ set -euo pipefail
 LOGDIR=/var/log/freeradius
 case "${1:-}" in
     auth)
+        # Sem log ainda (serviço recém-instalado) = nenhum evento, não erro.
+        [ -f "$LOGDIR/radius.log" ] || exit 0
         tail -n 3000 "$LOGDIR/radius.log"
         ;;
     acct)
+        # radacct só passa a existir depois do primeiro Accounting-Request.
+        [ -d "$LOGDIR/radacct" ] || exit 0
         find "$LOGDIR/radacct" -type f -name 'detail-*' -mtime -7 -print0 2>/dev/null \
             | sort -z | xargs -0 -r cat | tail -n 30000
         ;;
