@@ -100,15 +100,15 @@ export default function Dashboard() {
     return () => clearInterval(id);
   }, []);
 
-  // ---- Gráfico Chart.js (CPU azul, RAM vermelha) ----
+  // ---- Gráfico Chart.js (CPU ciano, RAM âmbar) ----
   useEffect(() => {
     chartRef.current = new Chart(canvasRef.current, {
       type: "line",
       data: {
         labels: [],
         datasets: [
-          { label: "CPU %", data: [], borderColor: "#2563eb", backgroundColor: "#2563eb", pointRadius: 0, tension: 0.25 },
-          { label: "RAM %", data: [], borderColor: "#dc2626", backgroundColor: "#dc2626", pointRadius: 0, tension: 0.25 },
+          { label: "CPU %", data: [], borderColor: "#22d3ee", backgroundColor: "rgba(34,211,238,.12)", fill: true, borderWidth: 2, pointRadius: 0, tension: 0.3 },
+          { label: "RAM %", data: [], borderColor: "#fbbf24", backgroundColor: "rgba(251,191,36,.08)", fill: true, borderWidth: 2, pointRadius: 0, tension: 0.3 },
         ],
       },
       options: {
@@ -116,9 +116,10 @@ export default function Dashboard() {
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
+        plugins: { legend: { labels: { color: "#9fb0c3", boxWidth: 12 } } },
         scales: {
-          y: { min: 0, max: 100, ticks: { callback: (v) => `${v}%` } },
-          x: { ticks: { maxTicksLimit: 8 } },
+          y: { min: 0, max: 100, ticks: { color: "#6b7d92", callback: (v) => `${v}%` }, grid: { color: "rgba(148,163,184,.08)" } },
+          x: { ticks: { color: "#6b7d92", maxTicksLimit: 8 }, grid: { display: false } },
         },
       },
     });

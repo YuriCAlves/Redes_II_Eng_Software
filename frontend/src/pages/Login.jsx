@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../auth.jsx";
+import { Logo } from "../icons.jsx";
 
 export default function Login() {
   const { login, sessionExpired } = useAuth();
@@ -23,25 +24,39 @@ export default function Login() {
 
   return (
     <div className="login-wrap">
-      <form className="card login" onSubmit={submit}>
-        <h1>Console de Administração</h1>
-        <p className="muted">Redes II — N2</p>
+      <div className="login-panel">
+        <div className="login-brand">
+          <Logo size={44} />
+          <h1>Console N2</h1>
+          <p>Administração de serviços de rede</p>
+          <ul className="login-stack">
+            <li><span className="dot ok" />DNS · BIND9</li>
+            <li><span className="dot ok" />DHCP · Kea</li>
+            <li><span className="dot ok" />RADIUS · FreeRADIUS</li>
+            <li><span className="dot warn" />Laboratório · VirtualBox</li>
+          </ul>
+          <span className="login-foot">IFCE · Engenharia de Software · Redes II</span>
+        </div>
+        <form className="login" onSubmit={submit}>
+          <h2>Entrar</h2>
+          <p className="muted small">Acesso restrito à rede do laboratório.</p>
 
-        {sessionExpired && <div className="alert warn">Sua sessão expirou. Entre novamente.</div>}
-        {error && <div className="alert error">{error}</div>}
+          {sessionExpired && <div className="alert warn">Sua sessão expirou. Entre novamente.</div>}
+          {error && <div className="alert error">{error}</div>}
 
-        <label>
-          Usuário
-          <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus required />
-        </label>
-        <label>
-          Senha
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-        </label>
-        <button type="submit" disabled={busy}>
-          {busy ? "Entrando…" : "Entrar"}
-        </button>
-      </form>
+          <label>
+            Usuário
+            <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus required autoComplete="username" />
+          </label>
+          <label>
+            Senha
+            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+          </label>
+          <button type="submit" disabled={busy}>
+            {busy ? "Entrando…" : "Entrar"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
