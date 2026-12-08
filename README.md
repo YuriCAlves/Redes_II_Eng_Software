@@ -16,6 +16,7 @@ servidor, controle dos serviços, arquivos via FTP, e-mail (SMTP/IMAP), SSH e lo
 | [`docs/radius.md`](docs/radius.md) | RADIUS: instalação, cliente NAS, políticas, testes T-EXT |
 | [`docs/laboratorio-virtual.md`](docs/laboratorio-virtual.md) | Laboratório: host Windows, imagem-base, agente, testes T-VDI |
 | [`docs/ficha_verificacao.md`](docs/ficha_verificacao.md) | Ficha de verificação da N1 |
+| [`docs/testes.md`](docs/testes.md) | Testes funcionais e automatizados, com links para as evidências |
 | [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md) | Roteiro da demonstração (até 10 min) |
 
 ## Evolução
