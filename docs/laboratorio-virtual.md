@@ -17,7 +17,7 @@ Desktops Linux criados pelo console a partir de uma imagem-base, executando no V
 ```
             rede host-only 192.168.56.0/24 (sem DHCP)             segmento de serviços 192.168.100.0/24
   Debian 192.168.56.10 ── HTTP :8765 (token) ──► Host 192.168.56.1     (Kea entrega IP/DNS aos clones)
-  Ubuntu 192.168.56.20 ── RDP :5001-5010 ─────► Host 192.168.56.1     Debian .10 · Ubuntu .20 · clones .100-.150
+  Ubuntu 192.168.56.20 ── RDP :5001-5010 ─────► Host 192.168.56.1     Debian .10 · Ubuntu .30 · clones .100-.150
 ```
 
 * **Backend → agente:** HTTP na rede host-only, `Authorization: Bearer <token>`, o agente só aceita
@@ -221,7 +221,7 @@ versão do VirtualBox) e o catálogo, sem o aviso "Agente do host indisponível"
 
 | Teste | Como | Resultado esperado |
 |---|---|---|
-| T-VDI-01 | `oper1` solicita `p1`; acompanha a tarefa; no Ubuntu, `remmina -c rdp://oper1@192.168.56.1:5001` com a senha RDP; login como `aluno`; abre o terminal e roda `hostnamectl` e `ip -br addr` | Instância com UUID e dono próprios, 1 vCPU/2 GiB, hostname `lab-oper1-…`, IP do Kea |
+| T-VDI-01 | `oper1` solicita `p1`; acompanha a tarefa; no Ubuntu, `remmina -c rdp://oper1@192.168.56.1:5001` com a senha RDP; login como `aluno`; abre o terminal e roda `hostnamectl` e `ip -br addr` | Instância com UUID e dono próprios, 1 vCPU/1,5 GiB, hostname `lab-oper1-…`, IP do Kea |
 | T-VDI-02 | Clique duplo em Solicitar / repetir o pedido; `oper1` pede uma 2ª instância; admin pede `p2` com `p1` ativa | Nenhuma VM duplicada; "Cota excedida"; "Capacidade insuficiente" (auditados como `negado`) |
 | T-VDI-03 | Durante "Em criação", feche o agente (Ctrl+C) e reabra; ou reinicie o backend | Erro transitório visível; a tarefa continua sem novo clone; trilha preservada |
 | T-VDI-04 | Outro operador abre a instância de `oper1` pela URL `/api/lab/instances/<id>`; `oper1` exclui a sua | 403 auditado; exclusão remove só aquela VM (base e Debian/Ubuntu intactos em `VBoxManage list vms`) |

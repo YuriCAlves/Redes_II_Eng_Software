@@ -11,7 +11,7 @@ Este documento traz a arquitetura, a instalação em checkpoints, a validação 
 | `backend/app/radius_client.py` + aba **RADIUS** | Console | Gerencia clientes NAS, políticas e usuários; mostra autenticações e sessões; testa autenticação |
 | `/etc/freeradius/3.0/console-n2/` | Debian | `console-n2.json` (estado), `clients.conf` e `users` gerados — incluídos uma única vez na configuração |
 | `/usr/local/sbin/console-n2-radius-read` | Debian (root, só leitura) | Entrega ao console o `radius.log` (aceitas/negadas) e os arquivos `detail` (contabilização) |
-| Ubuntu `192.168.100.20` | NAS e cliente | `pam_radius_auth` no SSH: o login real passa pelo RADIUS e gera contabilização |
+| Ubuntu `192.168.100.30` | NAS e cliente | `pam_radius_auth` no SSH: o login real passa pelo RADIUS e gera contabilização |
 
 **Fluxo de uma alteração:** o console lê o estado atual → valida a entrada (regex estritas; senha só
 como hash SSHA2-256 ou SHA-512 crypt) → grava estado + arquivos gerados → `freeradius -XC` como
@@ -67,7 +67,7 @@ sudo -n /usr/local/sbin/console-n2-radius-read auth | tail -2
 
 Na aba **RADIUS**, como `admin1`:
 
-1. **Clientes NAS:** cadastre `ubuntu` com IP `192.168.100.20`, **sem** marcar "Exigir
+1. **Clientes NAS:** cadastre `ubuntu` com IP `192.168.100.30`, **sem** marcar "Exigir
    Message-Authenticator" (o `libpam-radius-auth` do Ubuntu pode não enviar esse atributo; marque
    só para NAS que enviam, como `radclient`/`radtest` 3.2 e `pam_radius` 3.0+). Clique em
    **Ver segredo** e copie.
@@ -97,7 +97,7 @@ grep -E '^(UsePAM|PasswordAuthentication|KbdInteractiveAuthentication)' /etc/ssh
 `UsePAM yes` e `PasswordAuthentication yes` precisam valer (em
 `/etc/ssh/sshd_config.d/*.conf` também). Se mudar algo: `sudo systemctl restart ssh`.
 
-**Verificação:** do Debian, `ssh maria@192.168.100.20` com a senha cadastrada no console entra; ao
+**Verificação:** do Debian, `ssh maria@192.168.100.30` com a senha cadastrada no console entra; ao
 sair (`exit`), a aba RADIUS mostra a autenticação **aceita** vinda do NAS `ubuntu` e uma sessão
 **encerrada** com duração. Para desfazer: `sudo cp /etc/pam.d/sshd.antes-radius /etc/pam.d/sshd`.
 
@@ -107,7 +107,7 @@ sair (`exit`), a aba RADIUS mostra a autenticação **aceita** vinda do NAS `ubu
 |---|---|---|
 | T-EXT-01 | Login SSH de `maria` no Ubuntu; no console, **Bloquear** `maria`; novo login | 1º aceito com sessão contabilizada; depois do bloqueio, **negado** (`Auth-Type := Reject`); tudo na auditoria |
 | T-EXT-01b | Mover `maria` para `visitante` e logar | Access-Accept com `Session-Timeout = 900` (veja com `radtest maria <senha> 192.168.100.10 0 <segredo>` no Ubuntu) |
-| T-EXT-02 | Falha controlada: no Ubuntu, `radtest maria <senha> 192.168.100.10 0 segredo-errado` e um login SSH com o segredo errado em `/etc/pam_radius_auth.conf` | Os dois falham; o `radtest` (que envia Message-Authenticator) aparece como **Segredo do NAS incorreto** vindo de 192.168.100.20; o `pam_radius` antigo, sem esse atributo, aparece como negada por senha que não confere. Corrija o segredo e repita: aceito |
+| T-EXT-02 | Falha controlada: no Ubuntu, `radtest maria <senha> 192.168.100.10 0 segredo-errado` e um login SSH com o segredo errado em `/etc/pam_radius_auth.conf` | Os dois falham; o `radtest` (que envia Message-Authenticator) aparece como **Segredo do NAS incorreto** vindo de 192.168.100.30; o `pam_radius` antigo, sem esse atributo, aparece como negada por senha que não confere. Corrija o segredo e repita: aceito |
 | T-EXT-02b | Configuração inválida: edite à mão `console-n2.json` com um hash quebrado e tente criar um usuário | Console responde que a configuração é ilegível ou foi recusada; o FreeRADIUS continua atendendo com a versão anterior; **Restaurar versão anterior** devolve o estado |
 | T-SEG | `oper1` tenta criar usuário pela URL da API | 403 registrado na auditoria |
 

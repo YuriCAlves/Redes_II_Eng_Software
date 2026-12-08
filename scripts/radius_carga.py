@@ -142,7 +142,7 @@ def main() -> int:
     ap.add_argument("--parallel", type=int, nargs="+", default=[1, 10, 50])
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--timeout", type=float, default=2.0)
-    ap.add_argument("--nas-ip", default="192.168.100.20")
+    ap.add_argument("--nas-ip", default="192.168.100.30")
     ap.add_argument("--label", default="")
     ap.add_argument("--csv", type=Path, default=Path("resultados-radius.csv"))
     args = ap.parse_args()

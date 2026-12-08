@@ -8,7 +8,7 @@ servidor (`backend/.env` e `~/.ssh`), nunca no frontend nem no Git.
 
 ```mermaid
 flowchart LR
-    B["<b>Navegador</b><br/>Ubuntu 192.168.100.20<br/>React: telas, polling 5 s,<br/>notificações"]
+    B["<b>Navegador</b><br/>Ubuntu 192.168.100.30<br/>React: telas, polling 5 s,<br/>notificações"]
 
     subgraph D["Debian 192.168.100.10"]
         API["<b>Backend FastAPI</b> :8000<br/>login com sessão<br/>perfis admin / operador / leitor<br/>permissão checada em cada rota<br/>SQLite local"]

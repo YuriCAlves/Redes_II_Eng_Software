@@ -9,3 +9,6 @@ id_*
 known_hosts
 backend/wheels/
 labagent/agent.json
+
+# logs locais do uvicorn
+*.log

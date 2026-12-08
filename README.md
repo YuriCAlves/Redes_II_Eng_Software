@@ -1,8 +1,33 @@
 # Console N2 — Administração de Serviços (Redes II)
 
 Console web que roda **no próprio Debian** (`192.168.100.10`) e é acessado pelo navegador do
-Ubuntu (`192.168.100.20`). Centraliza, numa interface só: login com perfis, métricas do servidor,
-arquivos via FTP, e-mail (SMTP/IMAP), SSH e logs.
+Ubuntu (`192.168.100.30`, por DHCP). Centraliza, numa interface só: login com perfis, métricas do
+servidor, controle dos serviços, arquivos via FTP, e-mail (SMTP/IMAP), SSH e logs (N1), e na N2
+**DNS (BIND 9), DHCP (Kea), laboratório virtual sob demanda (VirtualBox) e autenticação RADIUS
+(FreeRADIUS)**, tudo com auditoria persistente.
+
+## Documentação
+
+| Documento | Conteúdo |
+|---|---|
+| [`docs/rede.md`](docs/rede.md) | **Rede detalhada:** topologia, endereçamento, portas, fluxos de DNS, DHCP, RADIUS e laboratório, problemas reais |
+| [`docs/arquitetura.md`](docs/arquitetura.md) | Componentes do console e como se comunicam |
+| [`docs/plano-extensoes.md`](docs/plano-extensoes.md) | Decisões de arquitetura (ADR-001 a 006), rastreabilidade, registro do serviço exclusivo |
+| [`docs/radius.md`](docs/radius.md) | RADIUS: instalação, cliente NAS, políticas, testes T-EXT |
+| [`docs/laboratorio-virtual.md`](docs/laboratorio-virtual.md) | Laboratório: host Windows, imagem-base, agente, testes T-VDI |
+| [`docs/ficha_verificacao.md`](docs/ficha_verificacao.md) | Ficha de verificação da N1 |
+| [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md) | Roteiro da demonstração (até 10 min) |
+
+## Evolução
+
+| Etapa | O que entrou |
+|---|---|
+| **N1** | Console web (FastAPI + React + SQLite) no Debian: login com 3 perfis, métricas, FTP, e-mail, SSH, logs |
+| **N2 · Incr. 1** | DNS interno `empresa.test` (BIND 9) gerido pelo console: registros A/CNAME/MX/PTR, validação e restauração |
+| **N2 · Incr. 2** | DHCP (Kea): Ubuntu migra de IP fixo para DHCP, reservas por MAC, concessões, gateway e DNS anunciados |
+| **N2 · Incr. 3** | Laboratório virtual: desktops Linux clonados sob demanda no VirtualBox do host, acesso por RDP |
+| **N2 · Incr. 4** | Serviço exclusivo: RADIUS (AAA) — login SSH do Ubuntu autenticado, autorizado e contabilizado |
+| **N2 · Transversal** | Controle de serviços (iniciar/parar/reiniciar), auditoria `ok/falha/negado`, novo visual |
 
 **Stack:** FastAPI + React (Vite, Chart.js) + SQLite. Sem internet na demonstração: tudo é
 empacotado localmente (veja "Instalação offline").
@@ -21,6 +46,7 @@ empacotado localmente (veja "Instalação offline").
 | Incr. 3 | Laboratório virtual sob demanda (VirtualBox + agente no host) | ✅ ver `docs/laboratorio-virtual.md` |
 | Incr. 4 | Serviço exclusivo: autenticação RADIUS (FreeRADIUS) | ✅ ver `docs/radius.md` (validação do professor pendente) |
 | Parte 2 | Auditoria persistente | ✅ (`audit.py`, aba Auditoria) |
+| Parte 2 | Controle de serviços (iniciar/parar/reiniciar, recuperação do SSH) | ✅ (`service_control.py`, aba Serviços) |
 
 > "✅" significa que o código existe e a lógica foi coberta por testes automatizados com
 > servidores simulados. **A validação contra os serviços reais do Debian é feita por você**, um
