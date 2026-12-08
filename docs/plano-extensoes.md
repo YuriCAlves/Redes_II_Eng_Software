@@ -43,7 +43,7 @@ possui inteiramente, com o cabeçalho (TTL/SOA/NS) escrito uma única vez à mã
 **Escolha:** (b) para o DNS; para o DHCP, como a configuração já é JSON, o console lê/escreve o
 objeto inteiro, mexendo só no array `reservations` da sub-rede. **Consequência:** simplicidade e
 segurança (o SOA nunca é tocado por um bug de serialização) ao custo de uma preparação manual única
-documentada no README; isso é equivalente ao que a seção 8.1 já pede ("implementar uma zona... com
+documentada em `docs/instalacao.md`; isso é equivalente ao que a seção 8.1 já pede ("implementar uma zona... com
 SOA/NS... incluir MX") como configuração inicial.
 
 ### ADR-003 — Validar e versionar antes de aplicar, sempre
@@ -122,7 +122,7 @@ restrito à rede host-only e à origem do Ubuntu pelo firewall do Windows.
 | RF-AUD-01 — toda alteração gera evento auditável | `audit.record` chamado em cada `*_client.py` | `test_admin_permissions` (checa `/api/audit`) | linha na aba Auditoria com `correlation_id` |
 
 (Como no exemplo do próprio enunciado, esta tabela não representa testes reais contra os servidores
-físicos — isso só acontece no roteiro de validação do README, checkpoint por vez.)
+físicos — isso só acontece no roteiro de validação de `docs/instalacao.md`, checkpoint por vez.)
 
 ## 4. Incremento 3 — Laboratório virtual (implementado)
 

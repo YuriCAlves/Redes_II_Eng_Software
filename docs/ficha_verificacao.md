@@ -90,6 +90,6 @@ Testador: ____________________  Data: ___/___/______  Commit: ____________
 |---|---|---|---|---|
 | 7.1 | Testes automatizados passam | `python -m pytest -v` em `backend/` | [ ] | |
 | 7.2 | Sem segredos no repositório | `git grep -iE "password|senha" -- ':!*.md' ':!*.example'` sem valores reais | [ ] | |
-| 7.3 | README reproduzível | Instalar em máquina limpa seguindo só o README | [ ] | |
+| 7.3 | README reproduzível | Instalar em máquina limpa seguindo só o README e o `docs/instalacao.md` | [ ] | |
 | 7.4 | Funciona sem internet | Desconectar e repetir 2.1, 3.1 e 4.1 | [ ] | |
 | 7.5 | Histórico Git por checkpoint | `git log --oneline` | [ ] | |
