@@ -8,21 +8,22 @@ Cada teste tem um print em [`evidencias/`](../evidencias/) com o nome do ID. Sit
 
 | ID | Serviço | Passos | Resultado esperado | Situação | Evidência |
 |---|---|---|---|---|---|
-| T-DNS-01 | DNS | Console → DNS → criar A `demo` → `192.168.100.10` | Registro na lista; auditoria `ok` | ✅ | `T-DNS-01.png` |
-| T-DNS-02 | DNS | Ubuntu: `dig demo.empresa.test +short` | `192.168.100.10` | ✅ | `T-DNS-02.png` |
-| T-DHCP-01 | DHCP | Ubuntu: `ip -4 addr show enp0s3 && ip route` | IP `192.168.100.30`, gateway `192.168.100.10` | ✅ | `T-DHCP-01.png` |
-| T-DHCP-03 | DHCP | Console troca a reserva do Ubuntu de `.30` para `.31`; Ubuntu renova | Ubuntu recebe `192.168.100.31`; restaurar volta ao `.30` | ✅ | `T-DHCP-03.png` |
-| T-DHCP-02 | DHCP | Console → DHCP: reserva `.30`; tentar reservar `.10` | Reserva ativa; `.10` recusado e auditado como `falha` | ✅ | `T-DHCP-02.png` |
-| T-EXT-01 | RADIUS | Ubuntu: `ssh maria@192.168.100.30` | Login aceito; evento **Aceita** na aba RADIUS | ✅ | `T-EXT-01.png` |
-| T-EXT-01b | RADIUS | Política de `italo` = `suspenso`; `ssh italo@192.168.100.30` | Recusado: "Conta suspensa pelo administrador" | ✅ | `T-EXT-01b.png` |
-| T-EXT-02 | RADIUS | Segredo errado em `/etc/pam_radius_auth.conf` | "Segredo do NAS incorreto"; corrigido → aceito | ✅ | `T-EXT-02.png` |
-| T-VDI-01 | Laboratório | Console → Laboratório → perfil `p1` | Estado **Disponível**; desktop abre por RDP | ✅ | `T-VDI-01.png` |
-| T-VDI-01b | Laboratório | No desktop: `hostnamectl && ip -br addr` | Hostname `lab-…` e IP do pool `.100–.150` | ✅ | `T-VDI-01b.png` |
-| T-VDI-02 | Laboratório | Pedir uma instância além da cota | Recusado; auditoria `negado` | ✅ | `T-VDI-02.png` |
-| T-VDI-04 | Laboratório | Excluir a instância | Estados `em_exclusao` → `excluida`; a VM some do VirtualBox | ✅ | `T-VDI-04.png` |
-| T-SVC-01 | Serviços | Console → Serviços → parar e iniciar `bind9` | Confirmação; `ativo → inativo → ativo`; auditoria `ok` | ✅ | `T-SVC-01.png` |
-| T-SVC-02 | Serviços | Parar o `ssh` pelo console | Ações bloqueadas com aviso; o sshd volta sozinho em 120 s (recuperação automática) | ✅ | `T-SVC-02.png` |
-| T-AUD-01 | Auditoria | Console → Auditoria | Ações de DNS, DHCP, RADIUS, Lab e Serviços com `ok`/`falha`/`negado` | ✅ | `T-AUD-01.png` |
+| T-BASE-01 | Servidor | Debian: `ip -4 -br addr` e `systemctl is-active bind9 kea-dhcp4-server freeradius ssh` | `.100.10` e `.56.10` ativos; 4× `active` | ✅ | [`T-BASE-01-debian.png`](../evidencias/T-BASE-01-debian.png) |
+| T-DNS-01 | DNS | Console → DNS → criar A `demo` → `192.168.100.10` | Registro na lista; auditoria `ok` | ✅ | [`T-DNS-01.png`](../evidencias/T-DNS-01.png) |
+| T-DNS-02 | DNS | Ubuntu: `dig demo.empresa.test +short` | `192.168.100.10` | ✅ | [`T-DNS-02.png`](../evidencias/T-DNS-02.png) |
+| T-DHCP-01 | DHCP | Ubuntu: `ip -4 addr show enp0s3 && ip route` | IP `192.168.100.30`, gateway `192.168.100.10` | ✅ | [`T-DHCP-01.png`](../evidencias/T-DHCP-01.png) |
+| T-DHCP-02 | DHCP | Console → DHCP: reserva `.30`; tentar reservar `.10` | Reserva ativa; `.10` recusado e auditado como `falha` | ✅ | `T-DHCP-02.png` (print pendente) |
+| T-DHCP-03 | DHCP | Console troca a reserva do Ubuntu de `.30` para `.31`; Ubuntu renova | Ubuntu recebe `192.168.100.31`; restaurar volta ao `.30` | ✅ | [`T-DHCP-03.png`](../evidencias/T-DHCP-03.png) |
+| T-EXT-01 | RADIUS | Ubuntu: `ssh maria@192.168.100.30` | Login aceito; evento **Aceita** na aba RADIUS | ✅ | [`T-EXT-01.png`](../evidencias/T-EXT-01.png) |
+| T-EXT-01b | RADIUS | Bloquear `italo` no console; `ssh italo@192.168.100.30` com a senha certa | Recusado (`Permission denied`); desbloqueado → aceito | ✅ | [`T-EXT-01b.png`](../evidencias/T-EXT-01b.png), [`T-EXT-01b-console.png`](../evidencias/T-EXT-01b-console.png) |
+| T-EXT-02 | RADIUS | Segredo errado em `/etc/pam_radius_auth.conf` | "Segredo do NAS incorreto"; corrigido → aceito | ✅ | `T-EXT-02.png` (print pendente) |
+| T-VDI-01 | Laboratório | Console → Laboratório → perfil `p1` | Estado **Disponível**; desktop abre por RDP | ✅ | `T-VDI-01.png` (print pendente) |
+| T-VDI-01b | Laboratório | No desktop: `hostnamectl && ip -br addr` | Hostname `lab-…` e IP do pool `.100–.150` | ✅ | `T-VDI-01b.png` (print pendente) |
+| T-VDI-02 | Laboratório | Pedir uma instância além da cota | Recusado; auditoria `negado` | ✅ | `T-VDI-02.png` (print pendente) |
+| T-VDI-04 | Laboratório | Excluir a instância | Estados `em_exclusao` → `excluida`; a VM some do VirtualBox | ✅ | `T-VDI-04.png` (print pendente) |
+| T-SVC-01 | Serviços | Console → Serviços → parar e iniciar `bind9` | Confirmação; `ativo → inativo → ativo`; auditoria `ok` | ✅ | `T-SVC-01.png` (print pendente) |
+| T-SVC-02 | Serviços | Parar o `ssh` pelo console | Ações bloqueadas com aviso; o sshd volta sozinho em 120 s (recuperação automática) | ✅ | `T-SVC-02.png` (print pendente) |
+| T-AUD-01 | Auditoria | Console → Auditoria | Ações de DNS, DHCP, RADIUS, Lab e Serviços com `ok`/`falha`/`negado` | ✅ | `T-AUD-01.png` (print pendente) |
 
 ## Testes automatizados
 
