@@ -1,0 +1,15 @@
+== T-DEP — implantação a partir de clone limpo — 08/12/2026 21:19 UTC ==
+commit: 3c08f4cf79a2847d2d8d81843b22c1c6b99bc8e3
+python: Python 3.13.18
+
+$ cd backend && python -m venv .venv && pip install -r requirements.txt && pytest -q
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+216 passed, 1 warning in 10.66s
+
+$ cd labagent && pip install -r requirements.txt && pytest -q
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+21 passed, 1 warning in 2.77s
+
+$ ls frontend/dist (build versionado, o Debian não precisa de Node)
+assets
+index.html

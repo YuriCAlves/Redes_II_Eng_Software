@@ -23,6 +23,7 @@ Cada teste tem um print em [`evidencias/`](../evidencias/) com o nome do ID. Sit
 | T-VDI-04 | Laboratório | Excluir a instância | Estados `em_exclusao` → `excluida`; a VM some do VirtualBox | ✅ | Auditoria: `lab.em_exclusao` → `lab.excluida` (08/12) |
 | T-SVC-01 | Serviços | Console → Serviços → parar e iniciar `bind9` | Confirmação; `ativo → inativo → ativo`; auditoria `ok` | ✅ | Auditoria: `service.stop`/`service.start ok` (08/12) |
 | T-SVC-02 | Serviços | Parar o `ssh` pelo console | Ações bloqueadas com aviso; o sshd volta sozinho em 120 s (recuperação automática) | ✅ | Auditoria: `ssh (parar) … recuperação automática em 120s` (08/12 16:56) |
+| T-DEP-01 | Implantação | Clonar o GitHub num diretório limpo, criar venv, instalar dependências e rodar os testes | Dependências instaladas; 216 + 21 testes aprovados | ✅ | [`T-DEP-clone-limpo.txt`](../evidencias/T-DEP-clone-limpo.txt) |
 | T-SEG-01 | Segurança | Leitor tenta parar serviço, criar registro DNS ou ver auditoria | 403; tentativa registrada como `negado` | ✅ (automatizado: `test_service_control_roles_and_denial_is_audited`, `test_admin_permissions`) | — |
 | T-AUD-01 | Auditoria | Console → Auditoria | Ações de DNS, DHCP, RADIUS, Lab e Serviços com `ok`/`falha`/`negado` | ✅ | Aba Auditoria (registros de 02/12 e 08/12) |
 
