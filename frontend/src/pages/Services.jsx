@@ -44,6 +44,9 @@ export default function Services() {
     return () => clearInterval(id);
   }, [load]);
 
+  // Sem o sshd o console não alcança o Debian: nenhuma ação funciona até a recuperação automática.
+  const sshDown = services?.some((sv) => sv.name === "ssh" && sv.status !== "ativo");
+
   const impactOf = (name) => catalog?.services.find((s) => s.name === name)?.impact_stop;
   const host = catalog?.host || "Debian";
 
@@ -79,7 +82,7 @@ export default function Services() {
               <button
                 key={a}
                 className={`secondary small${a === "stop" ? " danger" : ""}`}
-                disabled={!!busy || pointless || sv.status === "desconhecido"}
+                disabled={!!busy || pointless || sshDown || sv.status === "desconhecido"}
                 onClick={() => control(sv, a)}
               >
                 {busy === `${sv.name}:${a}` ? "…" : LABEL[a]}
@@ -97,6 +100,13 @@ export default function Services() {
         <span className="muted">{updated ? `Última atualização: ${hhmmss(updated)}` : "Carregando…"}</span>
       </div>
       <ErrorBox error={error} />
+      {sshDown && (
+        <div className="alert warn">
+          O SSH está parado: o console administra o Debian por ele, então nenhuma ação funciona agora.
+          O sshd volta sozinho em até {catalog?.ssh_recovery_seconds || 120} s depois de parado (recuperação
+          automática); ou, no Debian, rode <code>sudo systemctl start ssh</code>.
+        </div>
+      )}
       {msg.text && <div className={`alert ${msg.kind}`}>{msg.text}</div>}
       {services && <ServicesTable services={services} dim={!!error} actions={actions} />}
       <p className="muted small">
