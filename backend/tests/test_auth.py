@@ -202,3 +202,39 @@ def test_service_control_roles_and_denial_is_audited(client, monkeypatch):
     con = sqlite3.connect(config.DB_PATH)
     row = con.execute("SELECT result, detail FROM audit_log WHERE resource='services' ORDER BY id DESC LIMIT 1").fetchone()
     assert row[0] == "negado" and "leitor" in row[1]
+
+
+def test_login_is_blocked_after_repeated_failures(client, monkeypatch):
+    from app import security
+    monkeypatch.setattr(config, "LOGIN_MAX_FAILURES", 3)
+    security._failures.clear(); security._blocked_until.clear()
+    for _ in range(3):
+        assert login(client, "otavio", "errada-000").status_code == 401
+    r = login(client, "otavio")  # senha certa, mas ainda bloqueado
+    assert r.status_code == 429 and "tentativas" in r.json()["detail"]
+    con = sqlite3.connect(config.DB_PATH)
+    row = con.execute("SELECT result, detail FROM audit_log WHERE resource='auth' ORDER BY id DESC LIMIT 1").fetchone()
+    assert row[0] == "negado" and "bloqueado" in row[1]
+    security._failures.clear(); security._blocked_until.clear()
+    assert login(client, "otavio").status_code == 200
+
+
+def test_session_expires_after_inactivity(client, monkeypatch):
+    assert login(client, "lia").status_code == 200
+    assert client.get("/api/auth/me").status_code == 200
+    con = sqlite3.connect(config.DB_PATH)
+    con.execute("UPDATE sessions SET last_seen = last_seen - ?", (config.SESSION_IDLE + 5,))
+    con.commit()
+    assert client.get("/api/auth/me").status_code == 401
+
+
+def test_old_database_gets_last_seen_column(tmp_path, monkeypatch):
+    from app import db as dbmod
+    p = tmp_path / "old.db"
+    old = sqlite3.connect(p)
+    old.execute("CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires_at INTEGER NOT NULL)")
+    old.commit(); old.close()
+    monkeypatch.setattr(config, "DB_PATH", p)
+    dbmod.init_db()
+    cols = {r[1] for r in sqlite3.connect(p).execute("PRAGMA table_info(sessions)")}
+    assert "last_seen" in cols

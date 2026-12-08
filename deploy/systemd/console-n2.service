@@ -1,0 +1,23 @@
+# Unidade systemd do Console N2 (opcional; na demonstração o console também roda num terminal).
+# Instalação no Debian, como yuri, a partir da raiz do repositório:
+#   sudo install -m 644 deploy/systemd/console-n2.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now console-n2
+# Ajuste User e os caminhos se o repositório estiver em outro lugar.
+# Para HTTPS: gere o certificado (deploy/tls/gerar-certificado.sh), troque o ExecStart pela linha
+# comentada e ponha CONSOLE_COOKIE_SECURE=1 no backend/.env.
+[Unit]
+Description=Console N2 - administracao de servicos de rede
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=yuri
+Group=yuri
+WorkingDirectory=/home/yuri/Documentos/Redes_II_Eng_Software/backend
+ExecStart=/home/yuri/Documentos/Redes_II_Eng_Software/backend/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000
+# ExecStart=/home/yuri/Documentos/Redes_II_Eng_Software/backend/.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8443 --ssl-keyfile tls/console.key --ssl-certfile tls/console.crt
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

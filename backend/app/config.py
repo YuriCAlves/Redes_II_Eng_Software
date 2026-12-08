@@ -32,7 +32,11 @@ def _int(name: str, default: int) -> int:
 
 # ---------- Núcleo (CP1) ----------
 DB_PATH = Path(os.environ.get("CONSOLE_DB_PATH", BASE_DIR / "console.db"))
-SESSION_TTL = _int("CONSOLE_SESSION_TTL", 3600)
+SESSION_TTL = _int("CONSOLE_SESSION_TTL", 3600)            # expiração absoluta (s)
+SESSION_IDLE = _int("CONSOLE_SESSION_IDLE", 900)           # expiração por inatividade (s)
+LOGIN_MAX_FAILURES = _int("CONSOLE_LOGIN_MAX_FAILURES", 5)  # falhas seguidas por usuário+IP...
+LOGIN_WINDOW = _int("CONSOLE_LOGIN_WINDOW", 900)           # ...dentro desta janela (s)
+LOGIN_BLOCK = _int("CONSOLE_LOGIN_BLOCK", 300)             # bloqueio depois disso (s)
 COOKIE_NAME = "console_session"
 COOKIE_SECURE = os.environ.get("CONSOLE_COOKIE_SECURE", "0") == "1"
 FRONTEND_DIST = Path(

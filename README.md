@@ -4,7 +4,7 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Debian](https://img.shields.io/badge/Debian-12-A81D33?logo=debian&logoColor=white)
-![Testes](https://img.shields.io/badge/testes-234%20aprovados-2ea44f)
+![Testes](https://img.shields.io/badge/testes-237%20aprovados-2ea44f)
 
 Projeto final (N2) da disciplina **Redes II** — Bacharelado em Engenharia de Software, IFCE campus
 Acopiara.
@@ -28,6 +28,7 @@ registrada na auditoria.
 - [Segurança](#segurança)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Documentação](#documentação)
+- [Versão e limitações](#versão-e-limitações)
 - [Autor](#autor)
 
 ## Evolução
@@ -113,6 +114,8 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
 Acesse `http://192.168.100.10:8000` pelo Ubuntu, ou `http://192.168.56.10:8000` pelo Windows.
+Para **HTTPS**, gere o certificado com `deploy/tls/gerar-certificado.sh` e suba o Uvicorn com
+`--ssl-keyfile`/`--ssl-certfile` (veja [`docs/operacao.md`](docs/operacao.md)).
 
 **Laboratório virtual:** o agente roda no host Windows (`labagent/`, `run_agent.ps1`). A imagem-base,
 a rede host-only e o agente estão em [`docs/laboratorio-virtual.md`](docs/laboratorio-virtual.md).
@@ -120,7 +123,7 @@ a rede host-only e o agente estão em [`docs/laboratorio-virtual.md`](docs/labor
 ## Testes
 
 ```bash
-cd backend && pytest -q       # 213 testes: auth, perfis, DNS, DHCP, RADIUS, lab, serviços, sudoers, auditoria
+cd backend && pytest -q       # 216 testes: auth, sessão, perfis, DNS, DHCP, RADIUS, lab, serviços, sudoers, auditoria
 cd labagent && pytest -q      # 21 testes: token, origens permitidas, cotas, comandos VBoxManage
 ```
 
@@ -134,7 +137,8 @@ Os testes funcionais nas VMs, com os resultados e os prints, estão em
   ação vêm de listas fechadas, nunca do texto do usuário.
 - **Validar → versionar → aplicar:** zona DNS, configuração do Kea e do FreeRADIUS são validadas
   antes de aplicar, com versão anterior guardada para restauração.
-- **Senhas:** Argon2id no console; SSHA2-256 no RADIUS; nada em texto claro.
+- **Senhas e sessão:** Argon2id no console; SSHA2-256 no RADIUS. Login bloqueado após 5 falhas; sessão
+  expira em 1 h ou após 15 min sem uso; cookie `HttpOnly`/`SameSite` (e `Secure` em HTTPS); proteção CSRF.
 - **Segredos fora do Git:** `.env`, `agent.json` e chaves estão no `.gitignore`.
 - **Laboratório:** o agente aceita só o Debian (`192.168.56.10`), com token Bearer, e impõe cotas.
 - **Auditoria:** toda ação, inclusive as recusadas, é registrada com usuário, alvo e resultado.
@@ -145,25 +149,47 @@ Os testes funcionais nas VMs, com os resultados e os prints, estão em
 ├── backend/          FastAPI: app/ (routers, clientes de DNS, DHCP, RADIUS, lab, serviços), tests/
 ├── frontend/         React + Vite (src/) e o build pronto (dist/) servido pelo backend
 ├── labagent/         Agente do laboratório no host Windows e arquivos da imagem-base (guest/)
-├── deploy/           sudoers, modelo do Kea e instalação do FreeRADIUS
+├── deploy/           sudoers, Kea, FreeRADIUS, certificado HTTPS e unidade systemd
 ├── scripts/          registro da host key, medição do laboratório, carga do RADIUS
-├── docs/             rede, arquitetura, instalação, testes, decisões, roteiro da apresentação
+├── docs/             requisitos, infraestrutura, rede, arquitetura, API, dados, ADRs, operação, testes
 └── evidencias/       prints dos testes funcionais
 ```
 
 ## Documentação
 
-| Documento | Conteúdo |
+| Documento | Conteúdo (seção do enunciado) |
 |---|---|
-| [`docs/rede.md`](docs/rede.md) | **Rede detalhada:** topologia, endereçamento, portas, fluxos e problemas reais |
-| [`docs/arquitetura.md`](docs/arquitetura.md) | Componentes do console e como se comunicam |
-| [`docs/instalacao.md`](docs/instalacao.md) | Instalação, configuração, perfis, operação e solução de problemas |
-| [`docs/plano-extensoes.md`](docs/plano-extensoes.md) | Decisões de arquitetura (ADRs), rastreabilidade e registro do serviço exclusivo |
-| [`docs/radius.md`](docs/radius.md) | RADIUS: instalação, cliente NAS, políticas e testes |
-| [`docs/laboratorio-virtual.md`](docs/laboratorio-virtual.md) | Laboratório: host Windows, imagem-base, agente e testes |
-| [`docs/testes.md`](docs/testes.md) | Testes funcionais e automatizados, com links para as evidências |
+| [`docs/requisitos.md`](docs/requisitos.md) | Visão, requisitos funcionais e não funcionais, casos de uso, rastreabilidade, pendências (9.1) |
+| [`docs/infraestrutura.md`](docs/infraestrutura.md) | VMs, adaptadores, MACs, endereçamento, mudanças desde a N1, migração para DHCP e reversão (9.2) |
+| [`docs/rede.md`](docs/rede.md) | **Rede detalhada:** topologia, portas, fluxos de DNS, DHCP, RADIUS e laboratório, problemas reais (9.2) |
+| [`docs/arquitetura.md`](docs/arquitetura.md) | Componentes do console e como se comunicam (9.3) |
+| [`docs/api.md`](docs/api.md) | Contrato da API: rotas, perfis, erros, timeouts, repetição, camada remota (9.3) |
+| [`docs/dados.md`](docs/dados.md) | Modelo de dados, migrações e retenção (9.3) |
+| [`docs/adr/`](docs/adr/README.md) | Decisões de arquitetura ADR-001 a ADR-007 (9.3) |
+| [`docs/instalacao.md`](docs/instalacao.md) | Instalação e configuração dos serviços, perfis, sudoers, solução de problemas (9.4) |
+| [`docs/laboratorio-virtual.md`](docs/laboratorio-virtual.md) | Laboratório: host, imagem-base, agente, estados, persistência (8.3, 9.4) |
+| [`docs/radius.md`](docs/radius.md) | RADIUS: instalação, NAS, políticas, experimento de desempenho (8.4, 8.5) |
+| [`docs/plano-extensoes.md`](docs/plano-extensoes.md) | Registro do serviço exclusivo e desenho dos incrementos (8.4) |
+| [`docs/testes.md`](docs/testes.md) | Plano e resultados dos testes, com evidências (9.5, 11) |
+| [`docs/operacao.md`](docs/operacao.md) | Implantação a partir de clone limpo, atualização, backup, volta de versão, manual operacional (9.5) |
+| [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md) | Roteiro da demonstração (até 10 minutos) (13) |
 | [`docs/ficha_verificacao.md`](docs/ficha_verificacao.md) | Ficha de verificação da N1 |
-| [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md) | Roteiro da demonstração (até 10 minutos) |
+
+## Versão e limitações
+
+**Versão avaliada:** tag `entrega-final-n2` (o commit aparece em *Lançamentos*).
+
+**Concluído:** base da N1 preservada; DNS, DHCP, laboratório virtual, RADIUS, controle de serviços
+com recuperação do SSH e auditoria. Tudo testado nas VMs reais (evidências em [`evidencias/`](evidencias/)).
+
+**Limitações conhecidas:**
+- O experimento de desempenho do RADIUS tem a base de carga e o script prontos, mas os resultados
+  ainda não estão em [`docs/radius.md`](docs/radius.md).
+- HTTPS é suportado com certificado autoassinado. Sem o certificado instalado, o console roda em HTTP,
+  só na rede interna e na host-only. O agente (HTTP + token) e o RDP (VRDE) ficam restritos à host-only.
+- O laboratório roda num único host (9,9 GiB), com 1 sessão simultânea testada. Não comprova alta
+  disponibilidade nem capacidade para uma turma.
+- A interrupção do agente no meio de uma tarefa (T-VDI-03) foi coberta por testes automatizados, não ao vivo.
 
 ## Autor
 

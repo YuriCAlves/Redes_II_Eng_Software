@@ -21,7 +21,8 @@ CREATE TABLE IF NOT EXISTS kv (
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,
     user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    expires_at INTEGER NOT NULL
+    expires_at INTEGER NOT NULL,          -- expiração absoluta
+    last_seen  INTEGER NOT NULL DEFAULT 0 -- última requisição (expiração por inatividade)
 );
 
 -- Auditoria persistente (Parte 2, secao 7.3). Sem UPDATE/DELETE pela aplicacao:
@@ -120,6 +121,10 @@ def get_db():
 def init_db() -> None:
     with get_db() as conn:
         conn.executescript(SCHEMA)
+        # Migração: bancos criados antes da expiração por inatividade não têm last_seen.
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(sessions)")}
+        if "last_seen" not in cols:
+            conn.execute("ALTER TABLE sessions ADD COLUMN last_seen INTEGER NOT NULL DEFAULT 0")
 
 
 def kv_get(key: str) -> str | None:

@@ -1,8 +1,7 @@
 # Plano dos incrementos finais (Projeto Final N2 — Parte 2)
 
-Este documento cobre os quatro incrementos obrigatórios da seção 8 do enunciado: o que já está
-implementado e testado (DNS, DHCP), e o plano para o que falta (laboratório virtual, serviço
-exclusivo), com as decisões de arquitetura por trás de cada escolha.
+Este documento cobre os quatro incrementos obrigatórios da seção 8 do enunciado, todos
+implementados e testados nas VMs, e o registro do serviço exclusivo.
 
 ## 1. Status atual
 
@@ -11,98 +10,12 @@ exclusivo), com as decisões de arquitetura por trás de cada escolha.
 | 1 — DNS (BIND 9) | ✅ implementado e testado | `backend/app/dns_client.py`, `routers/dns.py`, `tests/test_dns.py`, `frontend/src/pages/Dns.jsx` |
 | 2 — DHCP (Kea) | ✅ implementado e testado | `backend/app/dhcp_client.py`, `routers/dhcp.py`, `tests/test_dhcp.py`, `frontend/src/pages/Dhcp.jsx` |
 | Auditoria persistente (7.3) | ✅ implementado | `backend/app/audit.py`, `routers/audit.py`, `frontend/src/pages/Audit.jsx` |
-| 3 — Laboratório virtual | ✅ implementado e testado (com agente simulado) | `backend/app/lab.py`, `labvm_client.py`, `routers/lab.py`, `tests/test_lab.py`, `labagent/`, `frontend/src/pages/Lab.jsx`; roteiro em `docs/laboratorio-virtual.md` |
-| 4 — Serviço exclusivo (RADIUS) | ✅ implementado e testado (validação do Prof. Matias pendente) | `backend/app/radius_client.py`, `radius_hash.py`, `routers/radius.py`, `tests/test_radius.py`, `frontend/src/pages/Radius.jsx`, `deploy/freeradius/`; roteiro em `docs/radius.md` |
+| 3 — Laboratório virtual | ✅ implementado; testado com agente simulado e nas VMs reais (08/12/2026) | `backend/app/lab.py`, `labvm_client.py`, `routers/lab.py`, `tests/test_lab.py`, `labagent/`, `frontend/src/pages/Lab.jsx`; roteiro em `docs/laboratorio-virtual.md` |
+| 4 — Serviço exclusivo (RADIUS) | ✅ implementado e testado nas VMs (T-EXT-01/02) | `backend/app/radius_client.py`, `radius_hash.py`, `routers/radius.py`, `tests/test_radius.py`, `frontend/src/pages/Radius.jsx`, `deploy/freeradius/`; roteiro em `docs/radius.md` |
 
 ## 2. Decisões de arquitetura (ADRs)
 
-### ADR-001 — Comunicação remota por SSH "self-loopback" com sudoers mínimo, não um agente novo
-
-**Contexto:** o console já roda no próprio Debian e usa SSH de volta para si mesmo (`ssh_client.py`)
-para separar o processo web (sem privilégios) de ações que exigem root, usando `sudo -n` com regras
-estreitas por comando (padrão usado desde o CP5, para `hostnamectl`).
-
-**Alternativas consideradas:** (a) um agente HTTP local rodando como root, (b) dar sudo irrestrito
-ao usuário do backend, (c) reusar o padrão SSH existente.
-
-**Escolha:** (c). **Justificativa:** o enunciado exige "conta técnica de privilégio mínimo" e proíbe
-"sudo irrestrito"; reaproveitar `ssh_client.py` (já testado, já com `RejectPolicy` de host key) para
-DNS e DHCP evita duplicar lógica de conexão/erro e mantém um único ponto de auditoria de comandos
-remotos. **Consequência:** todo comando remoto novo (DNS/DHCP) é uma lista fixa de argumentos —
-nunca uma string concatenada com entrada do usuário — igual ao que já existia para hostname/logs.
-
-### ADR-002 — Zona/configuração geridas como "bloco administrado" com marcadores, não um parser completo
-
-**Contexto:** BIND e Kea têm formatos de arquivo diferentes (zona RFC1035 vs. JSON), e um parser
-genérico de zona (comentários, diretivas `$ORIGIN`, múltiplos formatos de registro) é um projeto por
-si só, com risco real de corromper a zona do SOA.
-
-**Alternativas:** (a) parser completo de zona, (b) um bloco delimitado por marcadores que o console
-possui inteiramente, com o cabeçalho (TTL/SOA/NS) escrito uma única vez à mão pelo aluno.
-
-**Escolha:** (b) para o DNS; para o DHCP, como a configuração já é JSON, o console lê/escreve o
-objeto inteiro, mexendo só no array `reservations` da sub-rede. **Consequência:** simplicidade e
-segurança (o SOA nunca é tocado por um bug de serialização) ao custo de uma preparação manual única
-documentada em `docs/instalacao.md`; isso é equivalente ao que a seção 8.1 já pede ("implementar uma zona... com
-SOA/NS... incluir MX") como configuração inicial.
-
-### ADR-003 — Validar e versionar antes de aplicar, sempre
-
-**Contexto:** seção 7.2 exige que "cada configuração tenha versão e validação" e que "uma alteração
-inválida deverá ser recusada sem substituir a versão válida".
-
-**Escolha:** todo `_apply()` (DNS e DHCP) segue a mesma sequência: grava em arquivo temporário →
-valida com a ferramenta oficial (`named-checkzone` / `kea-dhcp4 -t`) → só então sobrescreve o
-arquivo real → recarrega o serviço. A versão anterior (que já era válida) é salva em
-`config_versions` **antes** da sobrescrita, nunca depois — assim uma falha no meio do caminho nunca
-deixa a tabela de versões inconsistente com o arquivo real.
-
-### ADR-004 — Laboratório virtual: agente HTTP próprio no host físico (Windows), separado do console
-
-**Contexto:** o VirtualBox roda no host físico (Windows); o console, no Debian virtualizado. A
-seção 8.3 exige agente no host, solicitações autenticadas, nenhum comando livre e separação entre
-console, provisionador e executor.
-
-**Alternativas:** (a) backend chamando `VBoxManage` por SSH no Windows; (b) API web do VirtualBox
-(`vboxwebsrv`/SOAP); (c) agente próprio em FastAPI com operações fixas.
-
-**Escolha:** (c). **Justificativa:** (a) exigiria um servidor SSH no Windows e transformaria cada
-operação em linha de comando remota; (b) expõe a API inteira do VirtualBox, inclusive operações
-sobre a base e as VMs do Debian/Ubuntu. O agente próprio expõe só inventariar, clonar, configurar,
-iniciar, consultar, desligar e excluir; valida UUID, nome, perfil, porta e imagem; chama o
-`VBoxManage` com argumentos separados e timeout; aceita só o token e a origem do Debian; e recusa
-VMs sem a marca `ConsoleN2/Managed` ou de outra operação. **Consequências:** mais um processo para
-instalar no host (roteiro L5) e um token a proteger; o estado continua no VirtualBox (marcas em
-`extradata`), então o agente é sem estado e pode reiniciar a qualquer momento.
-
-**Provisionador:** fila persistente no próprio banco do console (uma thread no backend percorre as
-instâncias em estado não final). Escolhida no lugar de Celery/Redis por não exigir serviços novos
-no Debian; a reconciliação a cada volta substitui a "retomada de tarefa" de uma fila externa.
-
-### ADR-005 — Serviço exclusivo: RADIUS (FreeRADIUS) em vez de coleta central de eventos
-
-**Contexto:** a seção 8.4 exige um serviço exclusivo por categoria, com operação real pelo console,
-efeito em cliente real e experimento de desempenho. **Alternativas:** (a) coleta central de eventos
-(rsyslog), (b) RADIUS (FreeRADIUS), (c) sincronização de tempo (chrony).
-**Escolha:** (b). **Justificativa:** cobre autenticação, autorização e contabilização — mais
-operações administrativas reais (clientes NAS, usuários, políticas, sessões) do que (a) ou (c), e
-tem efeito facilmente observável no cliente (login aceito/negado). **Consequência:** exige preparar o
-Ubuntu como NAS (`pam_radius_auth`) e cuidar de dois segredos sensíveis (segredo do NAS e senhas),
-guardados só no Debian e com senha apenas como hash.
-
-### ADR-006 — Acesso ao desktop pelo VRDE do VirtualBox com senha por instância
-
-**Contexto:** o desktop precisa de acesso remoto pelo Ubuntu (RDP/VNC) e a prontidão deve ser
-verificável. **Alternativas:** (a) xrdp dentro do convidado; (b) VNC no convidado; (c) VRDE do
-VirtualBox (RDP servido pelo hipervisor) com `VBoxAuthSimple`.
-
-**Escolha:** (c). **Justificativa:** não depende da rede do convidado para o acesso (o RDP é do
-host), não exige servidor gráfico remoto na imagem e permite porta e senha próprias por instância
-(o Debian envia só o SHA-256 da senha). A prontidão combina o hipervisor (`running` + porta RDP
-respondendo) com um sinal do convidado (`/ConsoleN2/Ready`, gravado pelo script de 1ª inicialização
-depois da personalização). **Consequências:** exige o Oracle Extension Pack (licença PUEL, uso
-educacional) e a biblioteca `VBoxAuthSimple` como padrão do VirtualBox; o acesso é RDP sem TLS,
-restrito à rede host-only e à origem do Ubuntu pelo firewall do Windows.
+As decisões estão em [`docs/adr/`](adr/README.md), um arquivo por ADR (ADR-001 a ADR-007).
 
 ## 3. Rastreabilidade (exemplo, formato da seção 9.1)
 

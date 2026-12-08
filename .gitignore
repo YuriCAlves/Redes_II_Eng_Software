@@ -12,3 +12,4 @@ labagent/agent.json
 
 # logs locais do uvicorn
 *.log
+backend/tls/
